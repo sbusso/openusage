@@ -2,6 +2,8 @@ import SwiftUI
 
 struct DashboardMetricRow: View {
     let model: DashboardRowModel
+    var style = DashboardStyle.compact
+    var classicAmountWord = ""
     var onToggleMeterStyle: (() -> Void)?
     var onToggleResetDisplay: (() -> Void)?
     var paceTooltip: String?
@@ -18,18 +20,22 @@ struct DashboardMetricRow: View {
         Group {
             switch model.mark {
             case .bar(let fill, let severity, let value, let reset, let isUsedUp):
-                HStack(spacing: DashboardGrid.columnGap) {
-                    label
-                        .frame(width: DashboardGrid.labelWidth, alignment: .leading)
-                    LevelIndicator(fill: fill, severity: severity, paceMark: model.paceMark)
-                        .frame(height: DashboardGrid.levelHeight)
-                        .hoverTooltip(paceTooltip)
-                    valueText(value, severity: severity)
-                        .frame(width: DashboardGrid.valueWidth, alignment: .trailing)
-                    resetText(reset, isUsedUp: isUsedUp)
-                        .frame(width: model.showsClockTimes ? DashboardGrid.clockResetWidth : DashboardGrid.resetWidth, alignment: .trailing)
+                if style == .classic {
+                    classicBar(fill: fill, severity: severity, value: value, reset: reset, isUsedUp: isUsedUp)
+                } else {
+                    HStack(spacing: DashboardGrid.columnGap) {
+                        label
+                            .frame(width: DashboardGrid.labelWidth, alignment: .leading)
+                        LevelIndicator(fill: fill, severity: severity, paceMark: model.paceMark)
+                            .frame(height: DashboardGrid.levelHeight)
+                            .hoverTooltip(paceTooltip)
+                        valueText(value, severity: severity)
+                            .frame(width: DashboardGrid.valueWidth, alignment: .trailing)
+                        resetText(reset, isUsedUp: isUsedUp)
+                            .frame(width: model.showsClockTimes ? DashboardGrid.clockResetWidth : DashboardGrid.resetWidth, alignment: .trailing)
+                    }
+                    .opacity(model.isFaded ? 0.5 : 1)
                 }
-                .opacity(model.isFaded ? 0.5 : 1)
             case .value(let text, let detail, let severity):
                 HStack(alignment: .firstTextBaseline, spacing: DashboardGrid.columnGap) {
                     label
@@ -55,6 +61,53 @@ struct DashboardMetricRow: View {
         .font(Self.font)
         .frame(maxWidth: .infinity, minHeight: DashboardGrid.rowHeight, alignment: .leading)
         .accessibilityElement(children: .combine)
+    }
+
+    private func classicBar(fill: Double, severity: WidgetData.MeterSeverity, value: String, reset: String?, isUsedUp: Bool) -> some View {
+        let paceSeverity = model.paceSeverity ?? severity
+        return VStack(alignment: .leading, spacing: 7) {
+            HStack(spacing: 8) {
+                label.font(.system(size: 13, weight: .semibold))
+                if let note = model.paceNote {
+                    Spacer(minLength: 0)
+                    paceCallout(note, isUsedUp: isUsedUp)
+                }
+            }
+            LevelIndicator(fill: fill, severity: paceSeverity, paceMark: model.paceMark)
+                .frame(height: 9)
+                .hoverTooltip(paceTooltip)
+            HStack(alignment: .firstTextBaseline) {
+                valueText(classicAmountWord.isEmpty ? value : "\(value) \(classicAmountWord)", severity: severity)
+                Spacer(minLength: 8)
+                if reset != nil {
+                    resetText(reset.map { "Resets \($0)" }, isUsedUp: isUsedUp)
+                }
+            }
+        }
+        .padding(.vertical, 9)
+        .opacity(model.isFaded ? 0.5 : 1)
+    }
+
+    @ViewBuilder
+    private func paceCallout(_ note: String, isUsedUp: Bool) -> some View {
+        let text = HStack(spacing: 3) {
+            if model.paceSeverity == .critical {
+                Image(systemName: "flame.fill")
+                    .foregroundStyle(Theme.severityTextColor(.critical))
+                    .accessibilityHidden(true)
+            }
+            Text(note)
+        }
+        .font(.system(size: 11))
+        .foregroundStyle(.secondary)
+        .lineLimit(1)
+        .fixedSize()
+        if model.paceSeverity == .critical, !isUsedUp, let onToggleResetDisplay {
+            Button(action: onToggleResetDisplay) { text }
+                .buttonStyle(.plain)
+        } else {
+            text
+        }
     }
 
     @ViewBuilder

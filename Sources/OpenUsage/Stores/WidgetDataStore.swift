@@ -14,6 +14,7 @@ final class WidgetDataStore {
 
     private static let meterStyleKey = "meterStyle"
     private static let resetDisplayModeKey = "resetDisplayMode"
+    private static let dashboardStyleKey = "dashboardStyle"
     private static let menuBarLimitKey = "menuBarLimit"
     private static let menuBarAlwaysShowsKey = "menuBarAlwaysShows"
     private static let priorityWarningKey = "priorityWarning"
@@ -39,6 +40,10 @@ final class WidgetDataStore {
 
     var resetDisplayMode: ResetDisplayMode {
         didSet { defaults.set(resetDisplayMode.rawValue, forKey: Self.resetDisplayModeKey) }
+    }
+
+    var dashboardStyle: DashboardStyle {
+        didSet { defaults.set(dashboardStyle.rawValue, forKey: Self.dashboardStyleKey) }
     }
 
     var menuBarLimit: MenuBarLimit {
@@ -99,6 +104,7 @@ final class WidgetDataStore {
         self.offlineRetryDelays = offlineRetryDelays
         self.meterStyle = defaults.enumValue(forKey: Self.meterStyleKey, default: .remaining)
         self.resetDisplayMode = defaults.enumValue(forKey: Self.resetDisplayModeKey, default: .relative)
+        self.dashboardStyle = defaults.enumValue(forKey: Self.dashboardStyleKey, default: .compact)
         self.menuBarLimit = defaults.enumValue(forKey: Self.menuBarLimitKey, default: .upToThree)
         self.menuBarAlwaysShows = defaults.bool(forKey: Self.menuBarAlwaysShowsKey)
         self.priorityLimits = PriorityLimits(

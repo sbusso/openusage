@@ -9,17 +9,23 @@ struct MenuBarContent: Equatable {
         let value: String
     }
 
+    struct Bar: Equatable {
+        let label: String
+        let fraction: Double
+    }
+
     let items: [Item]
+    var bars: [Bar] = []
     var overflow = 0
     var updateAvailable = false
 
-    var isEmpty: Bool { items.isEmpty }
+    var isEmpty: Bool { items.isEmpty && bars.isEmpty }
 
     var accessibilityText: String {
         let shown = items.map { "\($0.provider.fullName) \($0.label) \($0.value)" }
         let more = overflow > 0 ? ["\(overflow) more"] : []
         let update = updateAvailable ? ["Update available"] : []
-        return (shown + more + update).joined(separator: "; ")
+        return (shown + bars.map(\.label) + more + update).joined(separator: "; ")
     }
 }
 
@@ -45,6 +51,22 @@ enum MenuBarContentBuilder {
             )
         }
         return MenuBarContent(items: shown, overflow: max(0, counted.count - shown.count))
+    }
+
+    /// Summary bars keep the saved order rather than changing position with urgency.
+    /// With no bounded pins, show the first four visible limits so the icon works before pinning.
+    static func summary(accounts: [DashboardAccount], pinned: Set<String>) -> MenuBarContent {
+        let bounded = accounts.flatMap { account in
+            account.lines.filter { $0.data.hasData && $0.data.isBounded }.map { (account.provider, $0) }
+        }
+        let pins = bounded.filter { _, line in line.metricIDs.contains(where: pinned.contains) }
+        let bars = (pins.isEmpty ? bounded : pins).prefix(4).map { provider, line in
+            MenuBarContent.Bar(
+                label: "\(provider.fullName) \(line.data.title) \(line.data.amountText)",
+                fraction: line.data.fraction
+            )
+        }
+        return MenuBarContent(items: [], bars: bars)
     }
 
     static func shortLabel(_ label: String) -> String {

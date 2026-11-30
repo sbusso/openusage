@@ -139,6 +139,65 @@ final class DashboardRowModelTests: XCTestCase {
         XCTAssertNil(credits.resetTooltip(now: now))
     }
 
+    func testClassicPacingShowsTheEvenPaceThresholdAndLimitEstimateInEitherDisplayMode() {
+        var data = paced(used: 50, elapsed: 0.25)
+        let left = data.dashboardRow(now: now)
+        XCTAssertEqual(left.paceMark, 0.75)
+        XCTAssertEqual(left.paceSeverity, .critical)
+        XCTAssertEqual(left.paceNote, "Limit in 1d 18h")
+        XCTAssertEqual(data.compactResetText(now: now), "5d 6h", "the estimate does not replace the reset")
+
+        data.displayMode = .used
+        let used = data.dashboardRow(now: now)
+        XCTAssertEqual(used.paceMark, 0.25)
+        XCTAssertEqual(used.paceNote, left.paceNote, "pace always measures usage, regardless of the bar's direction")
+        XCTAssertEqual(used.paceSeverity, left.paceSeverity)
+    }
+
+    func testClassicPacingDistinguishesHealthyNearLimitAndSpent() {
+        let healthy = paced(used: 10, elapsed: 0.25).dashboardRow(now: now)
+        XCTAssertEqual(healthy.paceSeverity, .normal)
+        XCTAssertNil(healthy.paceNote)
+        XCTAssertEqual(healthy.paceMark, 0.75)
+
+        let close = paced(used: 24, elapsed: 0.25).dashboardRow(now: now)
+        XCTAssertEqual(close.paceSeverity, .warning)
+        XCTAssertEqual(close.paceNote, "~4% spare")
+
+        let spent = paced(used: 100).dashboardRow(now: now)
+        XCTAssertEqual(spent.paceSeverity, .critical)
+        XCTAssertEqual(spent.paceNote, "Limit reached")
+        XCTAssertNil(spent.paceMark)
+    }
+
+    func testClassicPacingUsesTheSameClockSettingAndUpdatesAsTheWindowPasses() throws {
+        var data = paced(used: 50, elapsed: 0.25)
+        data.resetDisplayMode = .absolute
+        let estimate = now.addingTimeInterval(week * 0.25)
+        XCTAssertEqual(data.paceNote(now: now), "Limit \(try XCTUnwrap(Formatters.whenLabel(at: estimate, mode: .absolute, now: now)))")
+        data.resetDisplayMode = .relative
+        XCTAssertEqual(data.paceNote(now: now), "Limit in 1d 18h")
+        XCTAssertEqual(data.paceNote(now: now.addingTimeInterval(week * 0.25)), "Limit in 3d 12h")
+    }
+
+    func testClassicPacingDoesNotInventEstimatesWithoutAUsableWindow() {
+        let cases = [
+            paced(used: 4, elapsed: 0.02),
+            paced(used: 20, elapsed: 0.009),
+            paced(used: 20, elapsed: 50.0 / 3600, period: 3600),
+            paced(used: 20, elapsed: 1),
+            WidgetData(title: "Key Limit", kind: .dollars, used: 80, limit: 100),
+        ]
+        for data in cases {
+            let row = data.dashboardRow(now: now)
+            XCTAssertNil(row.paceNote)
+            XCTAssertNil(row.paceSeverity)
+        }
+        var noData = paced(used: 50)
+        noData.hasData = false
+        XCTAssertNil(noData.dashboardRow(now: now).paceNote)
+    }
+
     func testOnlyAnEmptyBarFades() {
         let row = { (fill: Double, isUsedUp: Bool) in
             DashboardRowModel(label: "Weekly", mark: .bar(fill: fill, severity: .critical, value: "", reset: nil, isUsedUp: isUsedUp))

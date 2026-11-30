@@ -102,15 +102,22 @@ struct SettingsScreen: View {
         @Bindable var dataStore = dataStore
         Section {
             PriorityIconsPreview()
-            picker("Max Items In Menu Bar", selection: $dataStore.menuBarLimit, options: MenuBarLimit.allCases.map { ($0, $0.label) })
+            picker("Menu Bar Display", selection: $dataStore.menuBarLimit, options: MenuBarLimit.allCases.map { ($0, $0.label) })
             Toggle(isOn: $dataStore.menuBarAlwaysShows) {
                 titled("Always Show In Menu Bar", info: "Show icons in the menu bar even if not requiring your attention yet")
             }
-            .disabled(dataStore.menuBarLimit == .iconOnly)
+            .disabled(dataStore.menuBarLimit == .iconOnly || dataStore.menuBarLimit == .summaryBars)
         } header: {
             Text("Menu Bar Icons")
         }
         Section("Usage") {
+            picker("Detail Layout", selection: $dataStore.dashboardStyle, options: DashboardStyle.allCases.map { ($0, $0.label) })
+                .onChange(of: dataStore.dashboardStyle) { _, style in
+                    if style == .classic {
+                        defaultTab = .allUsage
+                        popover.dashboardTab = .allUsage
+                    }
+                }
             picker("Show Usage As", selection: $dataStore.meterStyle, options: WidgetDisplayMode.allCases.map { ($0, $0.label) })
             picker("Reset Times", selection: $dataStore.resetDisplayMode, options: ResetDisplayMode.allCases.map { ($0, $0.label) })
             Toggle(isOn: $dataStore.showsPaceMarks) {
@@ -320,6 +327,11 @@ struct PriorityIconsPreview: View {
 
     static func sample(limit: MenuBarLimit) -> MenuBarContent {
         guard limit != .iconOnly else { return MenuBarContent(items: []) }
+        if limit == .summaryBars {
+            return MenuBarContent(items: [], bars: [0.72, 0.38, 0.91, 0.16].enumerated().map {
+                MenuBarContent.Bar(label: "Sample \($0.offset + 1)", fraction: $0.element)
+            })
+        }
         let shown = samples.prefix(limit.count).enumerated().map { index, sample in
             MenuBarContent.Item(
                 id: "sample.\(index)",
@@ -341,7 +353,7 @@ struct PriorityIconsPreview: View {
                     if content.isEmpty {
                         Image(nsImage: MenuBarStripRenderer.appIcon)
                     } else {
-                        MenuBarTextStrip(content: content)
+                        MenuBarDisplay(content: content)
                     }
                 }
                 .scaleEffect(Self.scale)

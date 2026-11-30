@@ -78,6 +78,7 @@ struct WidgetGroupedListView: View {
             DashboardLineStack(account: account) { line in
                 DashboardUnifiedRow(
                     line: line,
+                    style: dataStore.dashboardStyle,
                     resetClaim: container.resetClaim(for:),
                     onToggleMeterStyle: { dataStore.meterStyle.toggle() },
                     onToggleResetDisplay: { dataStore.resetDisplayMode.toggle() }
@@ -117,6 +118,7 @@ struct WidgetGroupedListView: View {
         DashboardLineStack(account: account) { line in
             DashboardLiveRow(
                 line: line,
+                style: dataStore.dashboardStyle,
                 resetClaim: container.resetClaim(for: account.id),
                 breakdown: dataStore.usageBreakdown(for: line.descriptor),
                 accountStatus: status,

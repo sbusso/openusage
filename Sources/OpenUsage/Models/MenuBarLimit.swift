@@ -1,6 +1,7 @@
 import Foundation
 
 enum MenuBarLimit: String, Hashable, Sendable, CaseIterable {
+    case summaryBars
     case iconOnly
     case upToOne
     case upToTwo
@@ -10,6 +11,7 @@ enum MenuBarLimit: String, Hashable, Sendable, CaseIterable {
 
     var count: Int {
         switch self {
+        case .summaryBars: 4
         case .iconOnly: 0
         case .upToOne: 1
         case .upToTwo: 2
@@ -20,6 +22,10 @@ enum MenuBarLimit: String, Hashable, Sendable, CaseIterable {
     }
 
     var label: String {
-        self == .iconOnly ? "App Icon Only" : "Up to \(count)"
+        switch self {
+        case .summaryBars: "Usage Summary"
+        case .iconOnly: "App Icon Only"
+        default: "Up to \(count)"
+        }
     }
 }

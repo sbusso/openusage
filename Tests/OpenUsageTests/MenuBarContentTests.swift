@@ -195,7 +195,7 @@ final class MenuBarContentTests: XCTestCase {
     }
 
     func testThePreviewShowsExactlyTheNumberPicked() {
-        for limit in MenuBarLimit.allCases where limit != .iconOnly {
+        for limit in MenuBarLimit.allCases where limit != .iconOnly && limit != .summaryBars {
             let sample = PriorityIconsPreview.sample(limit: limit)
             XCTAssertEqual(sample.items.count, limit.count)
             XCTAssertGreaterThan(sample.overflow, 0, "\(limit) doesn't show the count of what's left out")

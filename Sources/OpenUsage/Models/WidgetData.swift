@@ -212,6 +212,28 @@ extension WidgetData {
         return max(0, 1 - used / ctx.limit) * ctx.period / pace.projectedFraction
     }
 
+    /// The 0.7 callout beside a limit's title, using the same projection as Priority and alerts.
+    func paceNote(now: Date = Date()) -> String? {
+        switch meterState(now: now) {
+        case .spent:
+            return "Limit reached"
+        case .runningOut:
+            guard let runway = runway(now: now) else { return nil }
+            let reachesLimit = now.addingTimeInterval(runway)
+            switch resetDisplayMode {
+            case .relative:
+                return Formatters.duration(from: now, to: reachesLimit).map { "Limit in \($0)" }
+            case .absolute:
+                return Formatters.whenLabel(at: reachesLimit, mode: .absolute, now: now).map { "Limit \($0)" }
+            }
+        case .closeToLimit:
+            guard let pace = pace(now: now) else { return nil }
+            return "~\(Int(((1 - pace.projectedFraction) * 100).rounded()))% spare"
+        case .noData, .healthy, .unpaced:
+            return nil
+        }
+    }
+
     func isFreshSessionWindow(now: Date = Date()) -> Bool {
         guard let signal = sessionStartSignal, hasData, limit != nil, used <= 0 else { return false }
         switch signal {

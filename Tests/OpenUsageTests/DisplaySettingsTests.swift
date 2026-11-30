@@ -23,9 +23,19 @@ final class DisplaySettingsTests: QuietWindowTestCase {
 
     func testDisplayHoldsMenuBarIconsThenUsageThenUnifyAccounts() async throws {
         try await assertHeadingsAndPickers(.display, [
-            "Menu Bar Icons", MenuBarLimit.upToThree.label, "Usage", WidgetDisplayMode.remaining.label, ResetDisplayMode.relative.label,
+            "Menu Bar Icons", MenuBarLimit.upToThree.label, "Usage", DashboardStyle.compact.label, WidgetDisplayMode.remaining.label, ResetDisplayMode.relative.label,
             "Unify Accounts",
         ])
+    }
+
+    func testChoosingClassicDetailsOpensAllUsageByDefault() async throws {
+        let defaults = isolatedDefaults()
+        let (container, window, _) = showSettings(.display, defaults: defaults)
+        defer { window.close() }
+        try await waitUntil { container.popover.screen == .settings }
+        container.dataStore.dashboardStyle = .classic
+        try await waitUntil { DashboardTab.preferred(in: defaults) == .allUsage }
+        XCTAssertEqual(container.popover.dashboardTab, .allUsage)
     }
 
     func testAlertsOpensWithThresholdsAboveAlerts() async throws {

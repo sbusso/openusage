@@ -225,7 +225,9 @@ final class StatusItemController: NSObject {
     ) {
         let now = Date()
         let board = PriorityBoard.make(accounts: accounts, pinned: pinned, burningFast: burningFast, useItOrLoseIt: useItOrLoseIt, now: now)
-        var content = MenuBarContentBuilder.build(board: board, limit: limit, alwaysShows: alwaysShows)
+        var content = limit == .summaryBars
+            ? MenuBarContentBuilder.summary(accounts: accounts, pinned: pinned)
+            : MenuBarContentBuilder.build(board: board, limit: limit, alwaysShows: alwaysShows)
         content.updateAvailable = updateAvailable
         stripGate.show(content) { content in
             statusItem.button?.image = MenuBarStripRenderer.image(for: content)

@@ -4,6 +4,7 @@ import SwiftUI
 /// Resets each account's own resets, since a reset refills only its own account.
 struct DashboardUnifiedRow: View {
     let line: DashboardLine
+    var style = DashboardStyle.compact
     let resetClaim: (String) -> ResetClaimService?
     var onToggleMeterStyle: (() -> Void)?
     var onToggleResetDisplay: (() -> Void)?
@@ -15,6 +16,8 @@ struct DashboardUnifiedRow: View {
         TimelineView(.periodic(from: .now, by: 30)) { context in
             DashboardMetricRow(
                 model: line.data.dashboardRow(now: context.date),
+                style: style,
+                classicAmountWord: line.data.hasMeterStyleToggle ? line.data.displayMode.label.lowercased() : "",
                 onToggleMeterStyle: line.data.hasMeterStyleToggle ? onToggleMeterStyle : nil,
                 onToggleResetDisplay: onToggleResetDisplay,
                 valueTooltip: line.data.meterStyleTooltip,

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct DashboardLiveRow: View {
     let line: DashboardLine
+    var style = DashboardStyle.compact
     var resetClaim: ResetClaimService?
     var breakdown: UsageBreakdown?
     var accountStatus = AccountStatus()
@@ -29,6 +30,8 @@ struct DashboardLiveRow: View {
     private func row(now: Date) -> some View {
         DashboardMetricRow(
             model: line.data.dashboardRow(now: now),
+            style: style,
+            classicAmountWord: line.data.hasMeterStyleToggle ? line.data.displayMode.label.lowercased() : "",
             onToggleMeterStyle: line.data.hasMeterStyleToggle ? onToggleMeterStyle : nil,
             onToggleResetDisplay: onToggleResetDisplay,
             paceTooltip: line.data.paceTooltip(now: now),

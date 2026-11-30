@@ -16,12 +16,18 @@ Alerts, and Advanced. Changes apply at once. Hover the ⓘ beside a setting to s
 
 ## Menu bar icons
 
-- **Max Items In Menu Bar.** App Icon Only, or Up to 1 through Up to 5 limits, closest to running out
+- **Menu Bar Display.** Usage Summary, App Icon Only, or Up to 1 through Up to 5 limits, closest to running out
   first. Others show as a count, like `+7`. The default is Up to 3. See [Menu bar](menu-bar.md).
+- **Usage Summary.** One icon with up to four bars: pinned visible limits in saved order, or the first
+  four visible limits if none are pinned. It always shows those limits, including healthy and used-up ones.
 - **Always Show In Menu Bar.** The menu bar lists everything Priority does, in its order: Pinned,
   Running Out, Use It or Lose It, then Used Up. Off by default, showing only what's running out.
 
 ## Usage display
+
+- **Detail Layout.** Compact (0.8) or Classic (0.7). Classic shows each limit with its label, a
+  full-width bar, amount, and reset, plus pace-based colors and a limit estimate when running ahead
+  of pace. Choosing Classic also sets the Default Tab to All Usage.
 
 - **Show Usage As.** `48% used` or `52% left`, on the dashboard and in the menu bar.
 - **Reset Times.** `Resets 3h 25m` or `Resets Wed 4:00 PM`.

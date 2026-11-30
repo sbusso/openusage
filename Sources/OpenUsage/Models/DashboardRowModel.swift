@@ -12,6 +12,9 @@ struct DashboardRowModel: Equatable {
     var showsClockTimes = false
     /// Where the bar would reach by now at an even pace, or nil when it has no mark.
     var paceMark: Double?
+    /// Classic rows color their bar by projected pace and show a callout beside the title.
+    var paceSeverity: WidgetData.MeterSeverity?
+    var paceNote: String?
 
     /// A limit that's used up with nothing left to draw. Under Used its bar is full and stays at full strength.
     var isFaded: Bool {
@@ -27,6 +30,14 @@ extension WidgetData {
             let detail = figures.count > 1 ? figures.dropFirst().joined(separator: " · ") : nil
             return DashboardRowModel(label: title, mark: .value(figures[0], detail: detail, severity: expirySeverity(now: now)))
         }
+        let state = meterState(now: now)
+        let paceSeverity: MeterSeverity? =
+            switch state {
+            case .spent, .runningOut: .critical
+            case .closeToLimit: .warning
+            case .healthy: .normal
+            case .noData, .unpaced: nil
+            }
         return DashboardRowModel(
             label: title,
             mark: .bar(
@@ -34,10 +45,12 @@ extension WidgetData {
                 severity: severity,
                 value: valueText,
                 reset: compactResetText(now: now),
-                isUsedUp: meterState(now: now) == .spent
+                isUsedUp: state == .spent
             ),
             showsClockTimes: resetDisplayMode == .absolute,
-            paceMark: paceMark(now: now)
+            paceMark: paceMark(now: now),
+            paceSeverity: paceSeverity,
+            paceNote: paceNote(now: now)
         )
     }
 

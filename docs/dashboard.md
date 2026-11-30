@@ -52,6 +52,17 @@ metric with data that you haven't hidden, in your order.
 ### Limits
 
 A limit row shows its label, a bar, its amount, and the time until it resets.
+**Settings → Display → Detail Layout → Classic (0.7)** restores the older stacked limit layout
+and makes All Usage the default tab. Compact (0.8) keeps each limit on one line.
+Both layouts share the same readings, ordering, menus, and detail popovers.
+
+Classic also restores the pacing callout beside the label. A bar is blue when comfortably within
+pace, orange when projected to finish within the last 10% of the limit, and red when projected to
+run out. Red rows show **Limit in …** (or the estimated clock time), and a spent limit shows
+**Limit reached**. The reset time remains below the bar. Click a limit estimate to switch between
+countdown and clock time. Enable **Pace Marks** to show where usage would be at an even pace.
+Estimates use the provider's reset window and current usage; fresh windows, insufficient readings,
+and limits without a reset window have no estimate. Unified accounts have no pace estimate.
 
 - Click any amount, on either tab, to flip every row between used and left. Click any reset to flip
   between a countdown and the exact time. **Settings → Display** has the same two switches.

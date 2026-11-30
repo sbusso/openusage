@@ -5,7 +5,7 @@ import SwiftUI
 enum MenuBarStripRenderer {
     static func image(for content: MenuBarContent) -> NSImage? {
         guard !content.isEmpty else { return content.updateAvailable ? appIconWithUpdateDot : nil }
-        let renderer = ImageRenderer(content: MenuBarTextStrip(content: content))
+        let renderer = ImageRenderer(content: MenuBarDisplay(content: content))
         renderer.scale = 2
         guard let rendered = renderer.cgImage else { return nil }
         let cgImage = trimmedToVisibleContent(rendered) ?? rendered
@@ -136,5 +136,25 @@ struct MenuBarTextStrip: View {
         Image(nsImage: ProviderMarks.image(for: icon, side: Self.glyphSide, inset: 0.04))
             .renderingMode(.template)
             .foregroundStyle(Color.black)
+    }
+}
+
+/// Shared by the live status item and the settings preview.
+struct MenuBarDisplay: View {
+    let content: MenuBarContent
+
+    var body: some View {
+        if content.bars.isEmpty {
+            MenuBarTextStrip(content: content)
+        } else {
+            HStack(spacing: 4) {
+                MenuBarBars(fractions: content.bars.map(\.fraction), side: 18)
+                if content.updateAvailable {
+                    Image(nsImage: MenuBarStripRenderer.appIconWithUpdateDot)
+                        .renderingMode(.template)
+                }
+            }
+            .fixedSize()
+        }
     }
 }
