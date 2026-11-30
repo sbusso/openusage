@@ -14,7 +14,7 @@ set -euo pipefail
 #     release builds never receive the compile flag or the sibling app.
 #
 # Usage: script/build_and_run.sh [run|build|logs|verify]
-# Env:   CODESIGN_IDENTITY  override signing identity (exact name or hash)
+# Env:   CODESIGN_IDENTITY  override signing identity (exact name, hash, or "-" for ad-hoc)
 #        CONFIG             "release" (default) or "debug"
 #        BUNDLE_ID          defaults to com.robinebers.openusage.dev; other identities omit demo code
 
@@ -170,7 +170,7 @@ fi
 # SUFeedURL in the Info.plist above; see UpdaterController).
 "$ROOT_DIR/script/embed_sparkle.sh" "$APP_BUNDLE" "$APP_BINARY" "$CODESIGN_IDENTITY" "--options runtime" "$BUILD_ARTIFACTS"
 
-if [ -n "$CODESIGN_IDENTITY" ]; then
+if [ -n "$CODESIGN_IDENTITY" ] && [ "$CODESIGN_IDENTITY" != "-" ]; then
   /usr/bin/codesign --force --options runtime --sign "$CODESIGN_IDENTITY" "$CLI_BINARY" >/dev/null
   # Not --deep: the Sparkle framework is already signed above and must keep that signature.
   /usr/bin/codesign --force --options runtime \
@@ -181,7 +181,7 @@ if [ -n "$CODESIGN_IDENTITY" ]; then
 else
   /usr/bin/codesign --force --sign - "$CLI_BINARY" >/dev/null
   /usr/bin/codesign --force --sign - --entitlements "$SIGN_ENTITLEMENTS" "$APP_BUNDLE" >/dev/null
-  echo "WARNING: no Apple Development identity found; ad-hoc signed." >&2
+  echo "==> ad-hoc signed for local use"
 fi
 
 if "$DEVELOPMENT_BUILD"; then
@@ -191,7 +191,7 @@ if "$DEVELOPMENT_BUILD"; then
   /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $DEMO_BUNDLE_ID" "$DEMO_APP_BUNDLE/Contents/Info.plist"
   /usr/libexec/PlistBuddy -c "Set :CFBundleName OpenUsage Demo" "$DEMO_APP_BUNDLE/Contents/Info.plist"
   /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName OpenUsage Demo" "$DEMO_APP_BUNDLE/Contents/Info.plist"
-  if [ -n "$CODESIGN_IDENTITY" ]; then
+  if [ -n "$CODESIGN_IDENTITY" ] && [ "$CODESIGN_IDENTITY" != "-" ]; then
     /usr/bin/codesign --force --options runtime --sign "$CODESIGN_IDENTITY" \
       --entitlements "$SIGN_ENTITLEMENTS" "$DEMO_APP_BUNDLE" >/dev/null
   else

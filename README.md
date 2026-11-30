@@ -97,6 +97,13 @@ script/test_quiet.sh        # run the tests without them taking the keyboard or 
 ./script/build_and_run.sh   # build and launch the dev app from dist/
 ```
 
+For local ad-hoc signing (for example, if your development certificate is revoked), use
+`CODESIGN_IDENTITY=- ./script/build_and_run.sh verify`.
+
+To run the local fork with your installed OpenUsage accounts and settings, use
+`BUNDLE_ID=com.robinebers.openusage CODESIGN_IDENTITY=- ./script/build_and_run.sh verify`.
+This uses OpenUsage's existing data directly and keeps automatic app updates disabled.
+
 `script/test_quiet.sh` takes `swift test` arguments such as `--filter`. The dev app has its own
 bundle identifier, so it runs beside an installed OpenUsage. See [debugging](docs/debugging.md).
 
