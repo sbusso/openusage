@@ -5,6 +5,7 @@ struct DashboardLiveRow: View {
     var style = DashboardStyle.compact
     var resetClaim: ResetClaimService?
     var breakdown: UsageBreakdown?
+    var trend: UsageTrend?
     var accountStatus = AccountStatus()
     var snapshotDate: Date?
     var onToggleMeterStyle: (() -> Void)?
@@ -15,13 +16,16 @@ struct DashboardLiveRow: View {
     @State private var hover = HoverPopoverState()
 
     var body: some View {
-        Group {
+        VStack(alignment: .leading, spacing: 0) {
             if line.data.resetsAt != nil || !line.data.expiriesAt.isEmpty {
                 TimelineView(.periodic(from: .now, by: 30)) { context in
                     row(now: context.date)
                 }
             } else {
                 row(now: Date())
+            }
+            if style == .classic, let trend {
+                UsageTrendView(trend: trend)
             }
         }
         .onDisappear { hover.dismiss() }

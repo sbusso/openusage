@@ -121,6 +121,7 @@ struct WidgetGroupedListView: View {
                 style: dataStore.dashboardStyle,
                 resetClaim: container.resetClaim(for: account.id),
                 breakdown: dataStore.usageBreakdown(for: line.descriptor),
+                trend: dataStore.usageTrend(for: line.descriptor),
                 accountStatus: status,
                 snapshotDate: dataStore.snapshots[account.id]?.refreshedAt,
                 onToggleMeterStyle: { dataStore.meterStyle.toggle() },

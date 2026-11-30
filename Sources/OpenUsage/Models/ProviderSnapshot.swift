@@ -7,6 +7,8 @@ struct ProviderSnapshot: Hashable, Sendable, Codable {
     var lines: [MetricLine]
     /// Range details read with these lines, keyed by descriptor key. Older snapshots carry only lines.
     var usageBreakdowns: [String: UsageBreakdown]?
+    /// Daily series for the existing history rows. Older snapshots carry none.
+    var usageTrends: [String: UsageTrend]?
     /// Row titles this reading renames, keyed by line label. Older snapshots carry none.
     var lineTitles: [String: String]?
     /// Claude's last reset-grants answer, so each reset keeps its kind and Use at launch. Older snapshots

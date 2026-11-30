@@ -154,6 +154,20 @@ Hover over a Today, Yesterday, or similar figure to preview its details. Click i
 - A range adds up the days that supplied each figure. A quiet or unreadable day adds nothing.
 - The copy button copies a PNG of the details.
 
+### History graph
+
+In Classic layout, a small daily graph appears under an account's existing Last 30 Days or
+Prior 30 Days row when the provider reports daily history. Choose **7 Days** or **30 Days** to
+change the graph and its consumption total. The date labels use the provider's reporting timezone.
+Missing daily readings appear as gaps and are counted beneath the graph; reported zero stays zero.
+A total from incomplete daily readings is labeled **Partial** unless the provider supplied the full total.
+A provider-reported total for the full window takes precedence over the sum of daily readings.
+Daily series are cached with the account's readings, so the chart also survives restarting the app.
+The graph follows the existing metric's saved order and Hide setting; it is shown per account.
+
+ChatGPT, Cursor, Ollama, and OpenRouter can supply daily history. The current Claude and Antigravity
+integrations supply quota readings without daily consumption history, so they have no graph.
+
 ## Share
 
 Hover over a provider's card and click the copy button beside its logo, or choose **Share

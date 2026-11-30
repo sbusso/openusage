@@ -41,12 +41,18 @@ enum HistoryRow: Hashable, Sendable {
     static func append(to snapshot: inout ProviderSnapshot, for descriptors: [WidgetDescriptor], in history: UsageHistory?) {
         guard let history else { return }
         var breakdowns: [String: UsageBreakdown] = [:]
+        var trends: [String: UsageTrend] = [:]
         for descriptor in descriptors {
             guard let row = descriptor.historyRow else { continue }
             if let line = row.line(label: descriptor.metricLabel, in: history) { snapshot.lines.append(line) }
             breakdowns[descriptor.key] = row.breakdown(in: history)
+            if case .window(let window, let first, let then) = row,
+               let offsets = window.dayOffsets, offsets.count >= 7 {
+                trends[descriptor.key] = UsageTrend(window: window, preferred: [first, then].compactMap { $0 }, history: history)
+            }
         }
         snapshot.usageBreakdowns = breakdowns.isEmpty ? nil : breakdowns
+        snapshot.usageTrends = trends.isEmpty ? nil : trends
     }
 
     /// How many days back from today the descriptors' rows reach, so a source reads exactly those.

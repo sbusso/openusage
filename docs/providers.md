@@ -82,6 +82,8 @@ and add it again.
 - Credit Limit shows the credits a workspace lets you spend and when that resets. It shows only when
   the workspace sets one.
 
+Classic layout also graphs the available daily readings with 7-day and 30-day totals.
+
 Today, Yesterday, and Last 30 Days show the text tokens ChatGPT counted per UTC day, from the
 reports behind the Codex app's Analytics view. ChatGPT reports no dollar amount for them.
 

@@ -302,6 +302,10 @@ final class WidgetDataStore {
         backoffs[providerID] == nil ? snapshots[providerID]?.notice : errorMessage(for: providerID)
     }
 
+    func usageTrend(for descriptor: WidgetDescriptor) -> UsageTrend? {
+        snapshots[descriptor.providerID]?.usageTrends?[descriptor.key]
+    }
+
     func usageBreakdown(for descriptor: WidgetDescriptor) -> UsageBreakdown? {
         snapshots[descriptor.providerID]?.usageBreakdowns?[descriptor.key]
     }

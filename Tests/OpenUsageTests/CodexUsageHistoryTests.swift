@@ -134,6 +134,10 @@ final class CodexUsageHistoryTests: XCTestCase {
             "yesterday": "8.1M tokens",
             "last30": "2B tokens"
         ])
+        let trend = try XCTUnwrap(store.usageTrend(for: try descriptor(runtime, "last30")))
+        XCTAssertEqual(trend.points.count, 30)
+        XCTAssertEqual(trend.total(inLast: 30), 2_014_940_056)
+        XCTAssertEqual(trend.total(inLast: 7), 1_519_577_027)
         let requests = reportRequests(http)
         XCTAssertEqual(requests.map(\.url.path), ["/backend-api/wham/analytics/daily-workspace-usage-counts"],
                        "personal plans only need counts for token totals and model turns")

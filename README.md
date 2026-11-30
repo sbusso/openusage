@@ -54,6 +54,7 @@ files, or logs. See [Accounts](docs/accounts.md). Coming from 0.7.x? See
 - **Classic details.** Restore the 0.7 layout, with a pace marker, warning colors, and an estimated time to reach the limit. Choose Classic and enable Pace Marks in Settings → Display.
 - **All Usage.** Every account and limit in one place, with resets, your pace, and an optional mark
   where an even pace would be.
+- **Usage history.** Classic details include a daily graph and 7-day or 30-day consumption beside existing history figures, where the provider supplies daily data.
 - **Your layout.** Pin the metrics you care about, hide the rest with a right-click, and drag
   everything into your order.
 - **Unify multiple accounts.** Show your Claude or ChatGPT accounts as one card, with one bar per limit.
